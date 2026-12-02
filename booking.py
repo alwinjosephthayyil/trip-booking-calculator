@@ -87,6 +87,36 @@ def calculate_tax(price: float, country: str) -> float:
     return round(price * rate, 2)
 
 
+def calculate_final_price(base_price: float, nights: int, guests: int,
+                          month: int, country: str) -> float:
+    """Calculate the final booking price, including seasonal discount and tax.
+
+    Combines calculate_total_price, apply_seasonal_discount and
+    calculate_tax in one step. The seasonal discount is applied first,
+    then tax is charged on the discounted price.
+
+    Args:
+        base_price: Nightly rate per person in USD.
+        nights: Number of nights to stay.
+        guests: Number of guests.
+        month: Month of travel as an integer (1=January, 12=December).
+        country: Destination country name (case-insensitive, e.g. 'france').
+
+    Returns:
+        Final price including discount and tax, rounded to 2 decimals.
+
+    Raises:
+        ValueError: If base_price is negative, nights or guests is zero or
+            less, month is not between 1 and 12, or country is not supported.
+    """
+    if base_price < 0:
+        raise ValueError(f"base_price cannot be negative, got {base_price}")
+    subtotal = calculate_total_price(base_price, nights, guests)
+    discounted = apply_seasonal_discount(subtotal, month)
+    tax = calculate_tax(discounted, country)
+    return round(discounted + tax, 2)
+
+
 def get_price_category(total_price: float) -> str:
     """Categorise a trip by total price.
 
